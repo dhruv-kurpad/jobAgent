@@ -1,0 +1,14 @@
+[project]
+name = "jobagents-throwaway"
+version = "0.0.1"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "httpx",
+]
