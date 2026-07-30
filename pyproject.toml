@@ -13,12 +13,13 @@ dependencies = [
     "python-docx",
     "voyageai",
     "python-multipart",
+    "httpx",
+    "apscheduler",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest",
-    "httpx",
 ]
 
 [tool.setuptools]

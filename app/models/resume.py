@@ -42,10 +42,9 @@ class ResumeVersion(Base):
     profile_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("profiles.id"), nullable=False
     )
-    # No ForeignKey("jobs.id") yet: the `jobs` table doesn't exist until Phase 3
-    # (Search agent). The FK constraint is added there once `jobs` exists —
-    # see specs/profile.md "Data model changes".
-    job_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    job_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("jobs.id"), nullable=True
+    )
     content: Mapped[dict] = mapped_column(JSONB, nullable=False)
     status: Mapped[str] = mapped_column(nullable=False)
     generation_meta: Mapped[dict] = mapped_column(

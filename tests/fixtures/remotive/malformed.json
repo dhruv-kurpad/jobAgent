@@ -1,0 +1,27 @@
+{
+  "jobs": [
+    {
+      "id": 100004,
+      "url": "https://remotive.com/remote-jobs/software-dev/data-engineer-100004",
+      "title": "Data Engineer",
+      "category": "Software Development",
+      "job_type": "full_time",
+      "publication_date": "2026-07-26T12:00:00",
+      "candidate_required_location": "USA Only",
+      "description": "<p>Missing company_name field on purpose.</p>",
+      "salary": ""
+    },
+    {
+      "id": 100005,
+      "url": "https://remotive.com/remote-jobs/software-dev/frontend-engineer-100005",
+      "title": "Frontend Engineer",
+      "company_name": "Widgets Inc",
+      "category": "Software Development",
+      "job_type": "full_time",
+      "publication_date": "2026-07-26T13:00:00",
+      "candidate_required_location": "Worldwide",
+      "description": "<p>Valid entry that should survive.</p>",
+      "salary": ""
+    }
+  ]
+}

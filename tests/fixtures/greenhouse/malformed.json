@@ -1,0 +1,24 @@
+{
+  "jobs": [
+    {
+      "id": 4020004,
+      "updated_at": "2026-07-28T09:00:00-04:00",
+      "location": { "name": "Remote - US" },
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/4020004",
+      "content": "<p>Missing a title field entirely.</p>",
+      "departments": [],
+      "offices": []
+    },
+    {
+      "id": 4020005,
+      "title": "Support Engineer",
+      "updated_at": "2026-07-28T10:00:00-04:00",
+      "location": { "name": "Austin, TX" },
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/4020005",
+      "content": "<p>Help customers resolve technical issues.</p>",
+      "departments": [],
+      "offices": []
+    }
+  ],
+  "meta": { "total": 2 }
+}

@@ -14,7 +14,54 @@ pytestmark = pytest.mark.anyio
 async def test_tables_match_spec():
     async with engine.connect() as conn:
         table_names = await conn.run_sync(lambda c: inspect(c).get_table_names())
-    assert {"users", "profiles", "resume_chunks", "resume_versions", "events"} <= set(table_names)
+    assert {
+        "users",
+        "profiles",
+        "resume_chunks",
+        "resume_versions",
+        "events",
+        "jobs",
+    } <= set(table_names)
+
+
+async def test_jobs_columns_and_constraints():
+    async with engine.connect() as conn:
+        columns = await conn.run_sync(lambda c: inspect(c).get_columns("jobs"))
+        unique_constraints = await conn.run_sync(
+            lambda c: inspect(c).get_unique_constraints("jobs")
+        )
+
+    column_names = {c["name"] for c in columns}
+    assert column_names == {
+        "id",
+        "external_id",
+        "source",
+        "title",
+        "company",
+        "location",
+        "is_remote",
+        "url",
+        "description",
+        "posted_at",
+        "discovered_at",
+        "fingerprint",
+        "raw",
+        "match_score",
+        "created_at",
+    }
+
+    unique_column_sets = [set(uc["column_names"]) for uc in unique_constraints]
+    assert {"fingerprint"} in unique_column_sets
+    assert {"source", "external_id"} in unique_column_sets
+
+
+async def test_resume_versions_job_id_fk_added():
+    async with engine.connect() as conn:
+        fks = await conn.run_sync(lambda c: inspect(c).get_foreign_keys("resume_versions"))
+
+    job_fks = [fk for fk in fks if fk["referred_table"] == "jobs"]
+    assert len(job_fks) == 1
+    assert job_fks[0]["constrained_columns"] == ["job_id"]
 
 
 async def test_resume_chunks_columns_and_indexes():

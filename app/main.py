@@ -6,7 +6,8 @@ from fastapi import APIRouter, Depends, FastAPI, Response, status
 from app.auth import require_api_key
 from app.db import async_session_factory, engine, ping_db
 from app.errors import register_error_handlers
-from app.routers import profiles
+from app.routers import jobs, profiles
+from app.scheduler import start_scheduler, stop_scheduler
 from app.seed import seed_if_needed
 
 
@@ -14,7 +15,9 @@ from app.seed import seed_if_needed
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     async with async_session_factory() as session:
         await seed_if_needed(session)
+    start_scheduler()
     yield
+    stop_scheduler()
     await engine.dispose()
 
 
@@ -23,6 +26,7 @@ register_error_handlers(app)
 
 api_router = APIRouter(prefix="/api/v1", dependencies=[Depends(require_api_key)])
 api_router.include_router(profiles.router)
+api_router.include_router(jobs.router)
 app.include_router(api_router)
 
 

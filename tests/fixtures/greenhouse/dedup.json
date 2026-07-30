@@ -1,0 +1,25 @@
+{
+  "jobs": [
+    {
+      "id": 4020001,
+      "title": "Staff Software Engineer",
+      "updated_at": "2026-07-29T09:00:00-04:00",
+      "location": { "name": "Remote - US" },
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/4020001",
+      "content": "<p>Build and scale our core platform.</p>",
+      "departments": [],
+      "offices": []
+    },
+    {
+      "id": 4020003,
+      "title": "Data Scientist",
+      "updated_at": "2026-07-29T11:00:00-04:00",
+      "location": { "name": "Remote - Global" },
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/4020003",
+      "content": "<p>Drive insights across our product suite.</p>",
+      "departments": [],
+      "offices": []
+    }
+  ],
+  "meta": { "total": 2 }
+}

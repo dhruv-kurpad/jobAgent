@@ -1,0 +1,28 @@
+{
+  "jobs": [
+    {
+      "id": 100001,
+      "url": "https://remotive.com/remote-jobs/software-dev/senior-backend-engineer-100001",
+      "title": "Senior Backend Engineer",
+      "company_name": "Acme Corp",
+      "category": "Software Development",
+      "job_type": "full_time",
+      "publication_date": "2026-07-29T09:00:00",
+      "candidate_required_location": "USA Only",
+      "description": "<p>Build and scale our backend services.</p>",
+      "salary": ""
+    },
+    {
+      "id": 100003,
+      "url": "https://remotive.com/remote-jobs/marketing/growth-marketer-100003",
+      "title": "Growth Marketer",
+      "company_name": "Widgets Inc",
+      "category": "Marketing",
+      "job_type": "full_time",
+      "publication_date": "2026-07-29T08:00:00",
+      "candidate_required_location": "Europe",
+      "description": "<p>Own our growth funnel.</p>",
+      "salary": ""
+    }
+  ]
+}

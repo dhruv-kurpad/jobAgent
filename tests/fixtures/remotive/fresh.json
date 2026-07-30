@@ -1,0 +1,28 @@
+{
+  "jobs": [
+    {
+      "id": 100001,
+      "url": "https://remotive.com/remote-jobs/software-dev/senior-backend-engineer-100001",
+      "title": "Senior Backend Engineer",
+      "company_name": "Acme Corp",
+      "category": "Software Development",
+      "job_type": "full_time",
+      "publication_date": "2026-07-28T10:00:00",
+      "candidate_required_location": "USA Only",
+      "description": "<p>Build and scale our backend services.</p>",
+      "salary": ""
+    },
+    {
+      "id": 100002,
+      "url": "https://remotive.com/remote-jobs/design/product-designer-100002",
+      "title": "Product Designer",
+      "company_name": "Widgets Inc",
+      "category": "Design",
+      "job_type": "full_time",
+      "publication_date": "2026-07-27T15:30:00",
+      "candidate_required_location": "Worldwide",
+      "description": "<p>Design delightful product experiences.</p>",
+      "salary": ""
+    }
+  ]
+}

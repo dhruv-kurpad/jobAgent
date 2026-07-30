@@ -108,3 +108,13 @@ Notes on Sequencing
 Don't skip Phase 0–1 even though they produce no user-facing feature — the spec-driven habit is what the whole series is trying to demonstrate, and it's much harder to retrofit onto Phase 3+ if skipped.
 Each phase should start with an updated spec file and a plan-mode review before execution — this repetition across posts is intentional; it's the through-line of the series.
 Keep a running "mistakes and corrections" log per phase (where the agent's first plan/output was wrong and how it was caught) — this is the most credible signal of true agentic competency for the blog, more than any single working feature.
+
+## Future extension (post-Phase 7): Direct company career-site sources
+
+Not part of the phases above — noted here so it isn't lost. After the capstone, a likely next unit: user supplies a list of target companies and the Search agent pulls jobs directly from each company's career site rather than through an aggregator (Remotive) or the generic per-token Greenhouse board config.
+
+Two different costs depending on what's behind each company's career page:
+- ATS-backed (Greenhouse/Lever/Workday) — cheap, extends the existing `JobSourceAdapter` pattern from Phase 3.
+- Fully custom/self-hosted — expensive, closer to the Phase 5 apply-agent's ATS-fingerprinting/Playwright work than to Phase 3's simple polling adapters; also raises the ToS-scraping non-goal from `spec.md` §2.
+
+Phase 3's search agent is being built with this in mind (adapter registry kept additive, fingerprinting/retry/matching kept adapter-agnostic, `source` kept as free text) specifically so this later extension doesn't require reworking the core loop — see `specs/search.md`'s "Future extensibility" section for detail.
