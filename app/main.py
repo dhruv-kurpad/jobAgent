@@ -1,8 +1,34 @@
-from fastapi import FastAPI
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
-app = FastAPI()
+from fastapi import APIRouter, Depends, FastAPI, Response, status
+
+from app.auth import require_api_key
+from app.db import async_session_factory, engine, ping_db
+from app.errors import register_error_handlers
+from app.routers import profiles
+from app.seed import seed_if_needed
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    async with async_session_factory() as session:
+        await seed_if_needed(session)
+    yield
+    await engine.dispose()
+
+
+app = FastAPI(lifespan=lifespan)
+register_error_handlers(app)
+
+api_router = APIRouter(prefix="/api/v1", dependencies=[Depends(require_api_key)])
+api_router.include_router(profiles.router)
+app.include_router(api_router)
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+async def health(response: Response) -> dict[str, str]:
+    if await ping_db():
+        return {"status": "ok", "db": "ok"}
+    response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    return {"status": "degraded", "db": "error"}

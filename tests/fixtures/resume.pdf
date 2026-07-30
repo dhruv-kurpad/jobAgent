@@ -1,0 +1,83 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 925 >>
+stream
+BT
+/F1 10 Tf
+12 TL
+72 760 Td
+(Jamie Rivera) Tj
+T*
+(Senior Backend Engineer) Tj
+T*
+() Tj
+T*
+(Summary) Tj
+T*
+(Backend engineer with 8 years of experience building distributed systems and APIs.) Tj
+T*
+() Tj
+T*
+(Skills) Tj
+T*
+(Python, FastAPI, PostgreSQL, Kubernetes, AWS) Tj
+T*
+() Tj
+T*
+(Experience) Tj
+T*
+(Acme Corp — Senior Backend Engineer \(2021-03 – present\)) Tj
+T*
+(- Led migration of the billing service to an event-driven architecture) Tj
+T*
+(- Reduced p95 API latency by 40% through query optimization) Tj
+T*
+() Tj
+T*
+(Globex Inc — Backend Engineer \(2018-06 – 2021-02\)) Tj
+T*
+(- Built the internal reporting pipeline used by 50+ analysts) Tj
+T*
+() Tj
+T*
+(Education) Tj
+T*
+(State University — BS Computer Science \(2018-05\)) Tj
+T*
+(- Graduated cum laude) Tj
+T*
+() Tj
+T*
+(Projects) Tj
+T*
+(Widget Tracker \(https://github.com/jamie/widget-tracker\)) Tj
+T*
+(- Open-source inventory tracker with 200+ GitHub stars) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001217 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1314
+%%EOF

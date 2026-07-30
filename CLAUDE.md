@@ -146,16 +146,31 @@ Behavioral pre-/post-tool checks, self-enforced on every relevant action (not `s
 
 ## How to run tests
 
-Repo is early-stage — no test runner wired up yet. Established in Phase 2 (Profile service) and required to stay green from then on.
+Established in Phase 2 (Profile service). Tests run against a real local Postgres+pgvector (no mocked DB layer) via `docker-compose.yml`'s `db_test` service, on a separate port/volume from the dev `db` service so test runs never touch dev data.
 
 ```bash
-# Install (TBD after scaffold)
-# Run API (TBD)
-# Tests (TBD) — establish conventions in Phase 2; required safety net for later phases
-# Lint / typecheck (TBD)
+# Install (editable, with dev deps)
+.venv/bin/pip install -e ".[dev]"
+
+# Bring up dev Postgres+pgvector (first time / after a reboot)
+docker compose up -d db
+
+# Run the API locally (reads DATABASE_URL etc. from .env — see .env.example)
+set -a && source .env && set +a
+.venv/bin/uvicorn app.main:app --reload
+
+# Run migrations against the dev DB
+set -a && source .env && set +a
+.venv/bin/alembic upgrade head
+
+# Tests: bring up the test DB once, then just run pytest
+docker compose up -d db_test
+.venv/bin/pytest
 ```
 
-Until commands are real: propose them in the plan for the phase that introduces them, then update this section immediately — don't leave TBDs stale once the tooling exists.
+`tests/conftest.py` sets `DATABASE_URL` to `TEST_DATABASE_URL` (or the `db_test` default) unconditionally before any app module is imported — pytest never touches whatever `DATABASE_URL` happens to be in your shell, so sourcing `.env` first is harmless. The suite runs Alembic migrations once per session (session-scoped autouse fixture) and wraps each test in a rollback-scoped SQLAlchemy savepoint for isolation. `POST /profiles/me/resume` calls a fake, deterministic embedding client in tests (see `FakeEmbeddingClient` in `conftest.py`) rather than the real Voyage API.
+
+Lint/typecheck: not wired up yet — propose in the plan for the phase that introduces them, then update this section immediately.
 
 ## Do
 

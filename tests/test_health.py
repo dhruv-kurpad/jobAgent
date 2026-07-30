@@ -1,11 +1,9 @@
-from fastapi.testclient import TestClient
+import pytest
 
-from app.main import app
-
-client = TestClient(app)
+pytestmark = pytest.mark.anyio
 
 
-def test_health():
-    response = client.get("/health")
+async def test_health(client):
+    response = await client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    assert response.json() == {"status": "ok", "db": "ok"}

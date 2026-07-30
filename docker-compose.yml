@@ -1,0 +1,26 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: jobagents
+      POSTGRES_PASSWORD: jobagents
+      POSTGRES_DB: jobagents
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  db_test:
+    image: pgvector/pgvector:pg16
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: jobagents
+      POSTGRES_PASSWORD: jobagents
+      POSTGRES_DB: jobagents_test
+    volumes:
+      - pgdata_test:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
+  pgdata_test:
