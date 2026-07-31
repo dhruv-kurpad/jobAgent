@@ -22,6 +22,8 @@ class Settings:
     greenhouse_board_tokens: list[str] = field(default_factory=list)
     search_scheduler_enabled: bool = False
     match_threshold: float = 0.5
+    anthropic_api_key: str = ""
+    tailoring_model: str = "claude-sonnet-5"
 
 
 @lru_cache
@@ -33,4 +35,6 @@ def get_settings() -> Settings:
         voyage_api_key=os.environ.get("VOYAGE_API_KEY", ""),
         greenhouse_board_tokens=_parse_csv(os.environ.get("GREENHOUSE_BOARD_TOKENS", "")),
         search_scheduler_enabled=_parse_bool(os.environ.get("SEARCH_SCHEDULER_ENABLED", "false")),
+        anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY", ""),
+        tailoring_model=os.environ.get("TAILORING_MODEL", "claude-sonnet-5"),
     )

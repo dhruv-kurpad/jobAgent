@@ -1,0 +1,41 @@
+Staff Backend Engineer, Platform
+
+We're hiring a Staff Backend Engineer to lead the design and evolution of our
+core platform services — the distributed systems that every product team at
+the company builds on top of. You'll own the architecture for our
+event-driven backbone, drive performance work on our primary datastores, and
+set technical direction for a growing team of backend engineers.
+
+What you'll do:
+- Design and operate distributed, event-driven services that process
+  millions of events per day with strong consistency and low latency
+  guarantees.
+- Lead migrations of legacy synchronous request paths to asynchronous,
+  message-driven architectures.
+- Drive database performance work: query optimization, indexing strategy,
+  connection pooling, and capacity planning across our primary Postgres
+  fleet.
+- Operate and improve our Kubernetes-based deployment platform, including
+  autoscaling policies, rollout safety, and multi-region failover.
+- Partner with the infrastructure team to introduce Go and gRPC services
+  for latency-sensitive internal APIs, alongside our existing Python
+  service layer.
+- Mentor senior and mid-level engineers; set standards for observability,
+  testing, and incident response across the platform org.
+
+What we're looking for:
+- 7+ years building backend systems at scale, with deep experience in
+  distributed systems and event-driven architecture.
+- Strong track record optimizing relational database performance in
+  production (Postgres or similar).
+- Hands-on experience operating services on Kubernetes in a production
+  environment.
+- Comfort working across languages — significant Python experience
+  required; working knowledge of Go and gRPC is a strong plus.
+- Experience designing systems for horizontal scalability and multi-region
+  deployment.
+- A track record of technical leadership: driving cross-team migrations,
+  mentoring engineers, and making build-vs-buy calls.
+
+Nice to have: experience with AWS, familiarity with API gateway patterns,
+and prior work on billing or reporting-adjacent systems.

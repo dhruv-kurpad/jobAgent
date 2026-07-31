@@ -43,6 +43,11 @@ class ConflictError(AppError):
         super().__init__(status.HTTP_409_CONFLICT, "conflict", detail)
 
 
+class PreconditionFailedError(AppError):
+    def __init__(self, detail: str = "Precondition failed") -> None:
+        super().__init__(status.HTTP_412_PRECONDITION_FAILED, "precondition_failed", detail)
+
+
 class UpstreamError(AppError):
     def __init__(self, detail: str = "Upstream service error") -> None:
         super().__init__(status.HTTP_502_BAD_GATEWAY, "upstream_error", detail)
