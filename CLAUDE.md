@@ -10,7 +10,7 @@ Full learning plan: `@plan.md`. Specs live in `/specs` (source of truth). Each p
 - **DB:** Postgres + pgvector — migrations via Alembic (once scaffolded), no raw SQL string interpolation
 - **LLM:** Claude API — retrieval-first prompting (see "Don't" below), prompt/response logging for auditability
 - **Browser automation:** Playwright — one adapter per ATS, shared retry/backoff utility
-- **Deploy:** Railway
+- **Deploy:** Azure
 - **Dev tool:** Claude Code
 - **Style:** type hints everywhere in Python, small functions over deep inheritance, no premature abstraction (see root Do/Don't)
 
@@ -168,7 +168,7 @@ docker compose up -d db_test
 .venv/bin/pytest
 ```
 
-`tests/conftest.py` sets `DATABASE_URL` to `TEST_DATABASE_URL` (or the `db_test` default) unconditionally before any app module is imported — pytest never touches whatever `DATABASE_URL` happens to be in your shell, so sourcing `.env` first is harmless. The suite runs Alembic migrations once per session (session-scoped autouse fixture) and wraps each test in a rollback-scoped SQLAlchemy savepoint for isolation. `POST /profiles/me/resume` calls a fake, deterministic embedding client in tests (see `FakeEmbeddingClient` in `conftest.py`) rather than the real Voyage API.
+`tests/conftest.py` sets `DATABASE_URL` to `TEST_DATABASE_URL` (or the `db_test` default) unconditionally before any app module is imported — pytest never touches whatever `DATABASE_URL` happens to be in your shell, so sourcing `.env` first is harmless. The suite runs Alembic migrations once per session (session-scoped autouse fixture) and wraps each test in a rollback-scoped SQLAlchemy savepoint for isolation. `POST /profiles/me/resume` calls a fake, deterministic embedding client in tests (see `FakeEmbeddingClient` in `conftest.py`) rather than the real Voyage API; likewise `POST /jobs/{id}/tailor` calls a fake, deterministic LLM client (`FakeLLMClient`, overriding `get_llm_client` the same way) rather than the real Anthropic API.
 
 Lint/typecheck: not wired up yet — propose in the plan for the phase that introduces them, then update this section immediately.
 
