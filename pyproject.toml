@@ -11,11 +11,9 @@ dependencies = [
     "pgvector",
     "pypdf",
     "python-docx",
-    "voyageai",
     "python-multipart",
     "httpx",
     "apscheduler",
-    "anthropic",
 ]
 
 [project.optional-dependencies]

@@ -1,27 +1,26 @@
 """One-off comparison of naive vs retrieval-mode tailoring on a fixture JD.
 
-Requires ANTHROPIC_API_KEY and VOYAGE_API_KEY set (e.g. via `.env`) and the
-dev Postgres reachable at DATABASE_URL (docker compose up -d db; alembic
-upgrade head). Writes evals/out/tailoring_compare.json and .md.
+Requires a local Ollama server running (`ollama serve`) with `qwen3.5` and
+`nomic-embed-text` pulled, and the dev Postgres reachable at DATABASE_URL
+(docker compose up -d db; alembic upgrade head). Writes
+evals/out/tailoring_compare.json and .md.
 
-Run: .venv/bin/python evals/tailoring_compare.py
+Run: .venv/Scripts/python.exe evals/tailoring_compare.py
 """
 
 import asyncio
 import json
-import sys
 from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import get_settings
 from app.db import async_session_factory
 from app.models import Job, Profile, User
 from app.schemas.resume_document import ResumeDocument
 from app.seed import seed_if_needed
-from app.services.embeddings import VoyageEmbeddingClient
-from app.services.llm import AnthropicLLMClient
+from app.services.embeddings import get_embedding_client
+from app.services.llm import get_llm_client
 from app.services.resume_ingest import ingest_resume
 from app.services.resume_parser import parse_resume
 from app.services.resume_render import structured_diff, unified_diff
@@ -33,25 +32,6 @@ JD_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "job_description.txt"
 OUT_DIR = REPO_ROOT / "evals" / "out"
 
 JOB_FINGERPRINT = "eval-fixture-staff-backend-engineer"
-
-
-def _check_env() -> None:
-    """Fail loud, before touching the DB, if required API keys are missing."""
-    settings = get_settings()
-    missing = []
-    if not settings.anthropic_api_key:
-        missing.append("ANTHROPIC_API_KEY")
-    if not settings.voyage_api_key:
-        missing.append("VOYAGE_API_KEY")
-    if missing:
-        names = " and ".join(missing)
-        verb = "is" if len(missing) == 1 else "are"
-        print(
-            f"ERROR: {names} {verb} not set. Set {'it' if len(missing) == 1 else 'them'} "
-            "in your environment or `.env` (see `.env.example`) before running this script.",
-            file=sys.stderr,
-        )
-        sys.exit(1)
 
 
 async def _get_profile_and_user(session: AsyncSession) -> tuple[Profile, User]:
@@ -153,21 +133,19 @@ def _render_markdown_report(
 
 
 async def main() -> None:
-    _check_env()
-
     async with async_session_factory() as session:
         await seed_if_needed(session)
         profile, _user = await _get_profile_and_user(session)
 
         resume_text = RESUME_FIXTURE.read_text()
         baseline_doc = parse_resume("resume.md", None, resume_text)
-        embedding_client = VoyageEmbeddingClient()
+        embedding_client = get_embedding_client()
         await ingest_resume(session, profile.id, baseline_doc, embedding_client)
 
         jd_text = JD_FIXTURE.read_text()
         job = await _get_or_create_job(session, jd_text)
 
-        llm_client = AnthropicLLMClient()
+        llm_client = get_llm_client()
 
         retrieval_version = await tailor_resume(
             session,

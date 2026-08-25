@@ -40,7 +40,7 @@ async def test_ingest_file_formats_produce_baseline_version_and_chunks(
         )
     ).scalars().all()
     assert len(chunks) == body["chunk_count"]
-    assert all(len(c.embedding) == 512 for c in chunks)
+    assert all(len(c.embedding) == 768 for c in chunks)
 
 
 async def test_ingest_raw_text(client, seeded, auth_headers):

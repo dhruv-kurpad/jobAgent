@@ -10,8 +10,8 @@ pytestmark = pytest.mark.anyio
 async def test_find_similar_chunks_orders_by_cosine_distance(seeded, db_session):
     profile = (await db_session.execute(select(Profile))).scalar_one()
 
-    near = [1.0] + [0.0] * 511
-    far = [0.0] * 511 + [1.0]
+    near = [1.0] + [0.0] * 767
+    far = [0.0] * 767 + [1.0]
 
     db_session.add_all(
         [
@@ -33,7 +33,7 @@ async def test_find_similar_chunks_orders_by_cosine_distance(seeded, db_session)
     )
     await db_session.commit()
 
-    query = [1.0] + [0.0] * 511
+    query = [1.0] + [0.0] * 767
     results = await find_similar_chunks(db_session, profile.id, query, top_k=2)
 
     assert [r.content for r in results] == ["near chunk", "far chunk"]

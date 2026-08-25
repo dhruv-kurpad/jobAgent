@@ -37,7 +37,7 @@ None intended for the five in-scope tables — this implements `spec.md` §6.2 a
 
 - `resume_versions.job_id` is specified as `FK jobs(id) nullable`, but `jobs` doesn't exist until Phase 3 (Search agent). This migration creates `resume_versions.job_id` as a nullable `uuid` column **without** a `REFERENCES jobs(id)` constraint. The FK constraint is added in a Phase 3 migration once `jobs` exists.
 
-**Embedding dimension (resolved):** Voyage AI `voyage-3-lite`, dim **512**. Satisfies `spec.md` §3's "Claude-adjacent provider" option; cheap enough for a single-user resume corpus. Pinned here per §5 ("migration required to change"). `resume_chunks.embedding` is `vector(512)`.
+**Embedding dimension (resolved):** local Ollama `nomic-embed-text`, dim **768**. `resume_chunks.embedding` is `vector(768)`. Originally pinned to Voyage AI `voyage-3-lite`/512 (satisfying `spec.md` §3's "Claude-adjacent provider" option) — superseded via migration `0003_embedding_dim_768` because no `ANTHROPIC_API_KEY`/`VOYAGE_API_KEY` was ever available; the codebase now has no Anthropic/Voyage client at all. Any future switch back to a paid provider needs its own migration, per §5's documented migration path.
 
 ## API contract (request/response + errors)
 

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
 
-EMBEDDING_DIM = 512
+EMBEDDING_DIM = 768
 
 
 class ResumeChunk(Base):

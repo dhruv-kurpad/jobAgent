@@ -168,7 +168,7 @@ docker compose up -d db_test
 .venv/bin/pytest
 ```
 
-`tests/conftest.py` sets `DATABASE_URL` to `TEST_DATABASE_URL` (or the `db_test` default) unconditionally before any app module is imported — pytest never touches whatever `DATABASE_URL` happens to be in your shell, so sourcing `.env` first is harmless. The suite runs Alembic migrations once per session (session-scoped autouse fixture) and wraps each test in a rollback-scoped SQLAlchemy savepoint for isolation. `POST /profiles/me/resume` calls a fake, deterministic embedding client in tests (see `FakeEmbeddingClient` in `conftest.py`) rather than the real Voyage API; likewise `POST /jobs/{id}/tailor` calls a fake, deterministic LLM client (`FakeLLMClient`, overriding `get_llm_client` the same way) rather than the real Anthropic API.
+`tests/conftest.py` sets `DATABASE_URL` to `TEST_DATABASE_URL` (or the `db_test` default) unconditionally before any app module is imported — pytest never touches whatever `DATABASE_URL` happens to be in your shell, so sourcing `.env` first is harmless. The suite runs Alembic migrations once per session (session-scoped autouse fixture) and wraps each test in a rollback-scoped SQLAlchemy savepoint for isolation. `POST /profiles/me/resume` calls a fake, deterministic embedding client in tests (see `FakeEmbeddingClient` in `conftest.py`) rather than the real (local Ollama) embedding backend; likewise `POST /jobs/{id}/tailor` calls a fake, deterministic LLM client (`FakeLLMClient`, overriding `get_llm_client` the same way) rather than the real (local Ollama) LLM backend.
 
 Lint/typecheck: not wired up yet — propose in the plan for the phase that introduces them, then update this section immediately.
 

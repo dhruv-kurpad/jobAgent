@@ -11,8 +11,8 @@ pytestmark = pytest.mark.anyio
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
-NEAR = [1.0] + [0.0] * 511
-FAR = [0.0] * 511 + [1.0]
+NEAR = [1.0] + [0.0] * 767
+FAR = [0.0] * 767 + [1.0]
 
 
 def _make_job(**overrides) -> Job:

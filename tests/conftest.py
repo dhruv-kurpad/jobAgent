@@ -12,7 +12,6 @@ os.environ["DATABASE_URL"] = os.environ.get(
 )
 os.environ.setdefault("APP_API_KEY", "test-api-key")
 os.environ.setdefault("SEED_USER_EMAIL", "dev@localhost")
-os.environ.setdefault("VOYAGE_API_KEY", "test-voyage-key")
 
 import hashlib
 from pathlib import Path
@@ -66,9 +65,9 @@ async def seeded(db_session: AsyncSession):
 
 
 class FakeEmbeddingClient:
-    """Deterministic fake: same text always maps to the same 512-dim vector,
+    """Deterministic fake: same text always maps to the same 768-dim vector,
     distinct texts map to (extremely likely) distinct vectors — good enough
-    for dedup and ordering assertions without calling the real Voyage API."""
+    for dedup and ordering assertions without calling a real embedding API."""
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
         return [_fake_vector(t) for t in texts]
@@ -77,8 +76,8 @@ class FakeEmbeddingClient:
 def _fake_vector(text: str) -> list[float]:
     digest = hashlib.sha256(text.encode("utf-8")).digest()
     values = [b / 255 for b in digest]
-    reps = (512 // len(values)) + 1
-    return (values * reps)[:512]
+    reps = (768 // len(values)) + 1
+    return (values * reps)[:768]
 
 
 class FakeLLMClient:
@@ -99,7 +98,7 @@ class FakeLLMClient:
         )
         return LLMResult(
             parsed=parsed,
-            model="claude-sonnet-5",
+            model="qwen3.5",
             input_tokens=100,
             output_tokens=200,
         )
