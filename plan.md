@@ -83,7 +83,21 @@ Blog post 6: "Loop engineering for reliability — designing for failure, not ju
 
 **Mistakes log (caught in plan mode, before any code was written):** Assumed backend Playwright automation (launch a browser server-side, fill the form, hand a visible window to the human to submit) was the right mechanism — this was this phase's original framing. Actual: a backend-launched, CDP-driven browser carries a real automation fingerprint (`navigator.webdriver`, non-human interaction timing) that some ATS bot-detection systems specifically look for, regardless of how human-like the interaction pacing is made. Comparing against Simplify (a real tool solving the same problem) showed why it doesn't have this issue: it's a browser extension — a content script running in the user's own already-authenticated browser tab, never launched via an automation protocol at all, so there's no fingerprint to detect in the first place. Corrected by rewriting `specs/apply.md` around a Manifest V3 extension before implementation began, dropping backend Playwright and the Computer Use fallback entirely rather than layering stealth/evasion techniques onto the original mechanism. Full detail in `specs/apply.md`'s "Mistakes & corrections" section.
 
-Phase 6 — Multimodal Agent: Interview Coaching
+Phase 6 — Full Working Browser Extension: Resume Building, Upload & Answer Memory
+
+Objective: Take the Phase 5 extension from "autofill known fields on detected ATS forms" to an end-to-end apply experience — build a tailored resume from a large source CV, get it into the form, and stop asking the user the same application questions twice.
+
+Build:
+
+Resume builder: given a large/canonical CV spanning many roles, build and store a structured resume that tailored versions derive from — reuse Phase 4's pgvector retrieval and data model rather than inventing a second one
+Resume upload: extend the Phase 5 content scripts to handle file-upload fields (resume/CV attach), not just text/select autofill
+In-extension tailoring: trigger Phase 4's tailoring agent against the detected job posting from within the extension, with the existing diff/approval step before a tailored resume is used to fill or attach
+Answer memory: when a content script hits a free-text application question with no known profile-field mapping, prompt the user once, then store the question+answer keyed by normalized question text (not by ATS instance or job) so later applications reuse the answer instead of re-prompting
+Event log entries for answer-memory hits/misses, consistent with Phase 5's apply-outcome logging; ambiguous question matches still escalate to the user rather than guessing
+
+Blog post 7: "Closing the loop on apply automation — resume generation, uploads, and teaching the agent what it's already been told."
+
+Phase 7 — Multimodal Agent: Interview Coaching
 
 Objective: Extend the pattern to multimodal input/output and adaptive, stateful sessions.
 
@@ -93,25 +107,25 @@ Session state machine: ask → capture (video/audio) → transcribe → score ag
 Separate the content-correctness evaluation from the delivery evaluation (pacing, filler words) — two distinct scoring passes, not one conflated prompt
 Good place to demonstrate iterative prompt/rubric refinement using real session transcripts as eval data
 
-Blog post 7: "Building a multimodal coaching loop — and using real sessions as an eval set."
+Blog post 8: "Building a multimodal coaching loop — and using real sessions as an eval set."
 
-Phase 7 — Capstone: Evaluations & Reflection
+Phase 8 — Capstone: Evaluations & Reflection
 
 Objective: Close the series by demonstrating measurement, not just building.
 
 Build:
 
-Lightweight eval harness: does the search loop actually hit the 12-hour SLA in practice? What's the tailoring agent's before/after quality delta? Apply success rate by ATS type?
+Lightweight eval harness: does the search loop actually hit the 12-hour SLA in practice? What's the tailoring agent's before/after quality delta? Apply success rate by ATS type? How often does answer memory hit vs. re-prompt?
 Retrospective on where Claude Code's plan mode caught mistakes early vs. where it didn't, and what that implies about reviewing agent-generated plans
 
-Blog post 8 (capstone): "What agentic development actually looks like — specs, subagents, context and loop engineering, and how I measured whether any of it worked."
+Blog post 9 (capstone): "What agentic development actually looks like — specs, subagents, context and loop engineering, and how I measured whether any of it worked."
 
 Notes on Sequencing
 Don't skip Phase 0–1 even though they produce no user-facing feature — the spec-driven habit is what the whole series is trying to demonstrate, and it's much harder to retrofit onto Phase 3+ if skipped.
 Each phase should start with an updated spec file and a plan-mode review before execution — this repetition across posts is intentional; it's the through-line of the series.
 Keep a running "mistakes and corrections" log per phase (where the agent's first plan/output was wrong and how it was caught) — this is the most credible signal of true agentic competency for the blog, more than any single working feature.
 
-## Future extension (post-Phase 7): Direct company career-site sources
+## Future extension (post-Phase 8): Direct company career-site sources
 
 Not part of the phases above — noted here so it isn't lost. After the capstone, a likely next unit: user supplies a list of target companies and the Search agent pulls jobs directly from each company's career site rather than through an aggregator (Remotive) or the generic per-token Greenhouse board config.
 
