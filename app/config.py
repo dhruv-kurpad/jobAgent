@@ -23,6 +23,8 @@ class Settings:
     match_threshold: float = 0.5
     tailoring_model: str = "qwen3.5"
     ollama_base_url: str = "http://localhost:11434"
+    media_root: str = "./media"
+    media_backend: str = "local"
 
 
 @lru_cache
@@ -36,4 +38,6 @@ def get_settings() -> Settings:
         search_scheduler_enabled=_parse_bool(os.environ.get("SEARCH_SCHEDULER_ENABLED", "false")),
         tailoring_model=os.environ.get("TAILORING_MODEL", "qwen3.5"),
         ollama_base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"),
+        media_root=os.environ.get("MEDIA_ROOT", "./media"),
+        media_backend=os.environ.get("MEDIA_BACKEND", "local"),
     )

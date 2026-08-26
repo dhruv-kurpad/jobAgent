@@ -74,12 +74,14 @@ Objective: Hardest reliability problem in the system — good material on failur
 
 Build:
 
-Playwright automation with the ATS adapter/fingerprinting pattern (Greenhouse/Workday/custom detection)
+Browser-extension (Manifest V3) content scripts, one per ATS (Greenhouse/Workday/custom detection via URL-pattern matching)
 Explicit retry vs. fail-loud policy: search polling can retry aggressively, apply automation should escalate to human review on ambiguity rather than silently retrying against a fragile form
-Computer Use API fallback path for forms the adapters don't cover
+No backend automation fallback — an ATS with no content script is simply not autofilled
 Log every outcome to the event log for auditability
 
-Blog post 6: "Loop engineering for reliability — designing for failure, not just success."
+Blog post 6: "Loop engineering for reliability — designing for failure, not just success." (now with a concrete mid-flight pivot to use as the failure-handling example — see mistakes log below)
+
+**Mistakes log (caught in plan mode, before any code was written):** Assumed backend Playwright automation (launch a browser server-side, fill the form, hand a visible window to the human to submit) was the right mechanism — this was this phase's original framing. Actual: a backend-launched, CDP-driven browser carries a real automation fingerprint (`navigator.webdriver`, non-human interaction timing) that some ATS bot-detection systems specifically look for, regardless of how human-like the interaction pacing is made. Comparing against Simplify (a real tool solving the same problem) showed why it doesn't have this issue: it's a browser extension — a content script running in the user's own already-authenticated browser tab, never launched via an automation protocol at all, so there's no fingerprint to detect in the first place. Corrected by rewriting `specs/apply.md` around a Manifest V3 extension before implementation began, dropping backend Playwright and the Computer Use fallback entirely rather than layering stealth/evasion techniques onto the original mechanism. Full detail in `specs/apply.md`'s "Mistakes & corrections" section.
 
 Phase 6 — Multimodal Agent: Interview Coaching
 

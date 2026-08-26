@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, FastAPI, Response, status
 from app.auth import require_api_key
 from app.db import async_session_factory, engine, ping_db
 from app.errors import register_error_handlers
-from app.routers import jobs, profiles, tailoring
+from app.routers import apply, jobs, profiles, tailoring
 from app.scheduler import start_scheduler, stop_scheduler
 from app.seed import seed_if_needed
 
@@ -28,6 +28,7 @@ api_router = APIRouter(prefix="/api/v1", dependencies=[Depends(require_api_key)]
 api_router.include_router(profiles.router)
 api_router.include_router(jobs.router)
 api_router.include_router(tailoring.router)
+api_router.include_router(apply.router)
 app.include_router(api_router)
 
 

@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "JobAgent Autofill",
+  "version": "0.1.0",
+  "description": "Fills ATS application forms from your JobAgent profile. Never submits — you always do that yourself.",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["http://localhost:8000/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.greenhouse.io/*"],
+      "js": ["content_scripts/greenhouse.js"]
+    }
+  ],
+  "options_page": "options.html"
+}

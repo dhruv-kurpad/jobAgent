@@ -45,7 +45,7 @@ A single technical job seeker (v1 is single-user). They run the API locally or o
 
 1. New matching jobs appear in the app within **12 hours** of becoming discoverable.
 2. Tailored resumes are retrieval-based, reviewable as diffs, and only become `active` after explicit approval.
-3. Applications either submit cleanly via a known ATS adapter or stop in `needs_review` — never silently hammer a broken form.
+3. Applications are either filled cleanly by a known ATS content script (a human always performs the actual submit) or stop in `needs_review` — never silently hammer a broken form, and never auto-submit.
 4. Mock interviews produce separate content and delivery scores and adapt the next question from that feedback.
 5. Every important outcome is in the event log and measurable by the eval harness.
 
@@ -58,7 +58,7 @@ A single technical job seeker (v1 is single-user). They run the API locally or o
 - Single candidate profile (structured fields + embedded resume chunks) as the source for tailoring and applications.
 - Job discovery with a **12-hour freshness SLA** (defined in §7.2).
 - Retrieval-based resume tailoring with human approval before `active`.
-- Apply automation that is adapter-first, fail-loud on ambiguity, with Computer Use as fallback.
+- Apply automation via a browser extension (content scripts, fail-loud on ambiguity, no backend automation fallback — see `specs/apply.md`).
 - Adaptive mock interviews with **two scoring passes** (content ≠ delivery).
 - Append-only event log for search, tailor, apply, and interview outcomes.
 - Lightweight eval harness: freshness, tailoring quality/cost/latency delta, apply success by ATS type.
@@ -84,8 +84,7 @@ A single technical job seeker (v1 is single-user). They run the API locally or o
 | ORM | SQLAlchemy 2.x | |
 | LLM | Claude API | Tailoring, interview scoring, optional JD summarization |
 | Embeddings | Voyage / OpenAI-compatible embedding API *or* Claude-adjacent provider | Pin one in `/specs/profile.md` at Phase 2; store model id in chunk metadata |
-| Browser | Playwright | Apply adapters |
-| Fallback | Anthropic Computer Use | Uncovered / ambiguous forms |
+| Apply mechanism | Browser extension (Manifest V3, Chrome) | Content scripts fill ATS forms in the user's own browser session — no backend browser automation; see `specs/apply.md`'s "Mistakes & corrections" for why Playwright/Computer Use were dropped |
 | Scheduler | APScheduler or Railway cron hitting `POST /search/run` | Document chosen approach in `/specs/search.md` |
 | Deploy | Railway | API + Postgres; media volume or object store |
 | Dev tool | Claude Code | Spec → plan → execute |
@@ -101,7 +100,7 @@ Build after Phase 0–1 scaffolding. Each unit gets `/specs/<feature>.md` before
 | 1 | Profile service | `profile.md` | User/profile CRUD, resume ingest, chunk + embed | DB |
 | 2 | Search agent | `search.md` | Source adapters, poll loop, dedup, freshness metrics | Profile preferences |
 | 3 | Tailoring agent | `tailoring.md` | Retrieve → generate → diff → approve | Profile chunks, Jobs |
-| 4 | Apply agent | `apply.md` | ATS fingerprint, Playwright, fail-loud, Computer Use | Active resume version, Jobs |
+| 4 | Apply agent | `apply.md` | Browser-extension content scripts per ATS, fail-loud, human-only submit | Active resume version, Jobs |
 | 5 | Interview agent | `interview.md` | Session state machine, dual scoring, adapt | Profile (± job) |
 | 6 | Evals | `evals.md` | SLA / quality / success reports | Events + prior units |
 
@@ -125,6 +124,8 @@ These were open; they are now fixed for v1. Change only by editing this section.
 | Search trigger | Both: periodic scheduler **and** `POST /search/run` | Dev ergonomics + always-on |
 | Tailoring production path | Retrieval only (`mode=retrieval`). Naive full-dump allowed only via `mode=naive` for eval/blog experiments | Prevents accidental production dumps |
 | Apply default | Requires `resume_versions.status=active` for that `job_id` (or explicit approved id) | Human gate |
+| Apply submit | A browser-extension content script fills forms only; a human always performs the actual submit, in their own already-open tab (`specs/apply.md`) | Blast-radius control — a wrong auto-submission to a real employer is worse than not applying |
+| Apply mechanism | Browser extension (content script), not backend Playwright automation; no Computer Use fallback | A backend-launched, CDP-driven browser carries a real automation fingerprint (`navigator.webdriver`, non-human timing) that some ATS bot-detection systems look for; a content script running in the user's own browser session isn't automation from the browser's perspective at all — see `specs/apply.md`'s "Mistakes & corrections" |
 | Timezone | All timestamps **UTC** (`timestamptz`) | |
 
 ---
@@ -135,11 +136,11 @@ These were open; they are now fixed for v1. Change only by editing this section.
 
 ```text
 resume_version_status: draft | pending_approval | active | rejected
-application_status:    queued | in_progress | submitted | needs_review | failed | cancelled
+application_status:    pending | ready_for_submit | needs_review | failed | submitted | cancelled
 interview_session_state: ask | capture | transcribe | score | adapt | done
 resume_chunk_section:  experience | education | project | skills | summary | other
-ats_type:              greenhouse | workday | lever | ashby | custom | computer_use | unknown
-search_adapter:        remotive | greenhouse_board
+ats_type:              greenhouse | workday | lever | ashby | custom | unknown
+search_adapter:        remotive | greenhouse_board | manual
 ```
 
 ### 6.2 Tables
@@ -457,24 +458,18 @@ Adapters should poll at an interval that makes the SLA achievable (suggested def
 
 ### 7.4 Apply loop
 
-1. `POST /jobs/{id}/apply` — resolve resume version (active for job, else error).
-2. Create `applications` row `queued`; worker picks up → `in_progress`.
-3. Open job URL with Playwright; **fingerprint ATS** (URL patterns, DOM markers, known script hosts).
-4. Route:
-   - Known adapter (`greenhouse`, `workday`, …) → fill + submit per adapter.
-   - Unknown but form-like → optional Computer Use path if `allow_computer_use=true`.
-   - Ambiguous / CAPTCHA / unexpected field / validation loop → **`needs_review`**, screenshot, event, **stop**.
-5. Success → `submitted` + `apply.submitted`.
-6. Hard failure (crash, timeout after budget) → `failed` + `apply.failed`.
+A browser extension (Manifest V3), not backend automation, performs the fill — see `specs/apply.md` for why (`navigator.webdriver`/automation-fingerprint concerns with backend-launched browsers).
 
-**Apply retry policy:**
+1. User opens the job's ATS page in their own browser; the extension's content script activates via `manifest.json` URL-pattern matching (which ATS this is is answered by which script loaded, not runtime detection).
+2. Extension calls `POST /jobs/resolve` if the job isn't already known (direct navigation, not via `/jobs`) — lookup-or-create by fingerprint, `source="manual"` (`specs/search.md`'s dedup logic, reused).
+3. Extension calls `POST /jobs/{id}/apply` — resolve active resume version (else `412`); API returns a `pending` `applications` row plus profile + resume-version context.
+4. Content script fills recognized fields from that context. **Never submits.**
+   - Clean fill → content script calls `POST /applications/{id}/report_outcome` with `ready_for_submit` + a `chrome.tabs.captureVisibleTab()` screenshot; injects a "Mark as submitted" control into the page.
+   - Unrecognized/unexpected required field, or any fill-time failure → `report_outcome` with `needs_review` + screenshot. **No retry.**
+5. Human reviews the filled form in their own tab, clicks submit themselves, then clicks the injected "Mark as submitted" control (or calls `POST /applications/{id}/confirm_submitted` directly) → `submitted` + `apply.submitted`. This is the **only** path to `status=submitted` — the extension never sets it directly.
+6. Explicit user-triggered `POST /applications/{id}/retry` from `needs_review`/`failed` resets to `pending`, `attempt_count++`, and the content script re-attempts on the still-open tab.
 
-| Situation | Action |
-| --- | --- |
-| Transient browser crash / net blip before form interaction | Retry up to 2 times |
-| Adapter uncertainty, unexpected field, CAPTCHA, login wall | `needs_review` — **no retry** |
-| Validation error after submit attempt | `needs_review` — **no retry** |
-| Explicit user `POST .../retry` after fixing review | New attempt, `attempt_count++` |
+**Apply retry policy:** unrecognized field / ambiguous form state → `needs_review`, **no automatic retry**, ever — matches `CLAUDE.md`'s "never silently retry an ambiguous apply-form failure" guardrail. The only retry path is the explicit, user-triggered `POST .../retry` above. (There is no separate "transient browser crash" retry case as in a backend-automation design — a content script failure is either a fill-logic problem, which is `needs_review`, or the tab/extension simply isn't running, which has no server-side retry to speak of.)
 
 ### 7.5 Interview loop (state machine)
 
@@ -684,32 +679,47 @@ Body optional `{ "reason": "string" }`.
 
 ### 8.5 Apply
 
+Performed by a browser extension (Manifest V3), not backend automation — see §7.4 / `specs/apply.md`. The extension authenticates with the same `Authorization: Bearer <APP_API_KEY>` header as any other client.
+
+#### `POST /jobs/resolve`
+
+Body:
+
+```json
+{ "url": "string", "title": "string", "company": "string", "description": "string" }
+```
+
+Lookup-or-create by fingerprint (`specs/search.md`'s normative algorithm), `source="manual"` on create. `200` (found) or `201` (created): `{ "job": { "id": "uuid", "...": "as Job" } }`.
+
 #### `POST /jobs/{id}/apply`
 
 Body:
 
 ```json
-{
-  "resume_version_id": "uuid|null",
-  "allow_computer_use": false
-}
+{ "resume_version_id": "uuid|null" }
 ```
 
 If `resume_version_id` omitted, use active version for that job; else that id must be `active` or `pending_approval` is **rejected** (`412`) — only `active` may apply.
 
-`202`:
+`201`:
 
 ```json
 {
-  "application": {
-    "id": "uuid",
-    "job_id": "uuid",
-    "status": "queued",
-    "ats_type": "unknown",
-    "attempt_count": 0
-  }
+  "application": { "id": "uuid", "job_id": "uuid", "status": "pending", "ats_type": "greenhouse", "attempt_count": 0 },
+  "profile": { "...": "as GET /profiles/me" },
+  "resume_version": { "...": "as GET /resume-versions/{id}" }
 }
 ```
+
+#### `POST /applications/{id}/report_outcome`
+
+Body:
+
+```json
+{ "status": "ready_for_submit | needs_review | failed", "reason": "string|null", "screenshot": "base64 image" }
+```
+
+Persists the screenshot (`MEDIA_ROOT`/`MEDIA_BACKEND`), sets `status`/`error`/`last_screenshot_uri`, emits the matching event (`apply.ready_for_submit` / `apply.needs_review` / `apply.failed`). `409` if the application isn't `pending` (or `needs_review`/`failed` for a retry attempt).
 
 #### `GET /applications/{id}`
 
@@ -718,7 +728,18 @@ If `resume_version_id` omitted, use active version for that job; else that id mu
 #### `POST /applications/{id}/retry`
 
 Allowed only from `needs_review` or `failed`.  
-`202` resets to `queued`, increments `attempt_count`. Emits `apply.retry_requested`.
+`200` resets to `pending`, increments `attempt_count`. Emits `apply.retry_requested`.
+
+#### `POST /applications/{id}/confirm_submitted`
+
+No body. Allowed only from `ready_for_submit` — this is the **only** path to `status=submitted`; automation never sets it directly (`specs/apply.md`).  
+`200`:
+
+```json
+{ "application": { "id": "uuid", "status": "submitted" } }
+```
+
+Emits `apply.submitted`. `409` from any other state.
 
 ---
 
@@ -788,10 +809,11 @@ Success rate by `ats_type` (`submitted / (submitted + failed + needs_review)` an
 | `resume.tailored_naive` | resume_version | Naive tailor |
 | `resume.approved` | resume_version | Approve |
 | `resume.rejected` | resume_version | Reject |
-| `apply.queued` | application | Apply created |
-| `apply.submitted` | application | Success |
-| `apply.needs_review` | application | Ambiguity / CAPTCHA / etc. |
-| `apply.failed` | application | Hard failure |
+| `apply.pending` | application | Extension registers intent to fill |
+| `apply.ready_for_submit` | application | Content script filled the form successfully, awaiting human submit |
+| `apply.submitted` | application | Human confirms they submitted |
+| `apply.needs_review` | application | Unrecognized/unexpected field |
+| `apply.failed` | application | Content script fill failure |
 | `apply.retry_requested` | application | User retry |
 | `interview.session_started` | interview_session | Create |
 | `interview.turn_scored` | interview_turn | After dual scores |
@@ -835,10 +857,10 @@ Payloads must include enough fields for evals (e.g. `job.discovered` includes `p
 
 ### 10.4 Apply agent
 
-- [ ] ATS fingerprint distinguishes greenhouse / workday / unknown at minimum
-- [ ] Playwright adapter path for at least one real ATS shape (fixtures/recorded network OK in CI)
+- [ ] ATS identified by which content script's URL pattern matched (greenhouse at minimum)
+- [ ] Browser-extension content-script fill path for at least one real ATS shape (fixtures + headless-Chrome-with-extension-loaded harness in CI)
 - [ ] Ambiguity → `needs_review` + screenshot + event; no automatic retry loop
-- [ ] Computer Use path invocable when `allow_computer_use=true` and adapter is unknown (may be mocked in CI)
+- [ ] No Computer Use / backend-automation fallback — an unsupported ATS is simply not autofilled (`specs/apply.md`)
 - [ ] Terminal states always emit the corresponding apply event
 
 ### 10.5 Interview agent
@@ -862,7 +884,7 @@ Payloads must include enough fields for evals (e.g. `job.discovered` includes `p
 | Concern | Policy |
 | --- | --- |
 | Search retries | Aggressive backoff on transient errors (≤3) |
-| Apply retries | Only transient pre-form failures auto-retry (≤2); ambiguity → human |
+| Apply retries | No automatic retry, ever; ambiguity → human, re-attempt only via explicit `POST .../retry` |
 | Context | Production tailor = retrieval; naive only for eval |
 | Human gates | Apply requires `active` resume version; tailor requires approve |
 | Audit | All catalogued kinds written to `events` |
@@ -942,3 +964,5 @@ Create `/specs/<feature>.md` before coding a phase:
 | --- | --- |
 | 2026-07-27 | Initial sketch |
 | 2026-07-27 | Full draft: resolved decisions, normative schemas, API bodies, loops, events, SLA, tests |
+| 2026-08-25 | Phase 5 (`specs/apply.md`) amendment: apply automation never submits a form — added `ready_for_submit` status, `POST /applications/{id}/confirm_submitted`, `apply.ready_for_submit` event; a human always performs the actual submit |
+| 2026-08-25 | Phase 5 (`specs/apply.md`) pivot, same day, before implementation: replaced backend Playwright + Anthropic Computer Use with a browser-extension (Manifest V3) architecture, to avoid the automation fingerprint backend-launched browsers carry. Simplified `application_status` (dropped `queued`/`in_progress`, added `pending`); `search_adapter` gained `manual`; added `POST /jobs/resolve` and `POST /applications/{id}/report_outcome` |
